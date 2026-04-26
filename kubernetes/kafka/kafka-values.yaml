@@ -1,0 +1,59 @@
+# kafka-values.yaml
+# Bitnami Kafka Helm chart configuration
+# Upgrade: helm upgrade kafka bitnami/kafka -f kafka-values.yaml
+
+global:
+  imageRegistry: ""
+
+kafka:
+  replicaCount: 2
+
+  # Resource limits for production-like environment
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+
+  # Persistence for data durability
+  persistence:
+    enabled: true
+    size: 8Gi
+    storageClass: ""
+
+  # Topic configuration
+  provisioning:
+    enabled: true
+    topics:
+      - name: posts
+        partitions: 6
+        replicationFactor: 2
+        config:
+          retention.ms: "604800000"  # 7 days
+          cleanup.policy: delete
+          min.insync.replicas: "1"
+
+  # JVM settings
+  heapOpts: "-Xmx512m -Xms256m"
+
+  # Auto create topics disabled - managed via IaC
+  extraConfig: |
+    auto.create.topics.enable=false
+    default.replication.factor=2
+    min.insync.replicas=1
+    offsets.topic.replication.factor=2
+    transaction.state.log.replication.factor=2
+    transaction.state.log.min.isr=1
+
+zookeeper:
+  enabled: true
+  replicaCount: 1
+  persistence:
+    enabled: true
+    size: 4Gi
+
+# Kafka UI for visibility
+kraft:
+  enabled: false
